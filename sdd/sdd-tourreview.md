@@ -2,13 +2,13 @@
 
 Для системы отзывов и рейтингов для туристических мест (TourReview)
 
-Версия 0.2
+Версия 0.3
 
 Подготовил(а) Ковалевский Ярослав Николаевич, группа 450502
 
 БГУИР
 
-2026-11-22
+2026-12-06
 
 ## Оглавление
 
@@ -23,7 +23,8 @@
 | Name | Date       | Reason For Changes | Version |
 |------|------------|--------------------|---------|
 | Ковалевский Я.Н. | 2026-11-03 | Первоначальная версия | 0.1 |
-| Ковалевский Я.Н. | 2026-11-22 | Добавлены динамические UML-диаграммы и обновлены разделы 2.2.9, 2.2.11, 3 | 0.2 |
+| Ковалевский Я.Н. | 2026-11-22 | Добавлены динамические UML-диаграммы | 0.2 |
+| Ковалевский Я.Н. | 2026-12-06 | Добавлены статические UML-диаграммы (классов, компонентов, развёртывания) и ADR-006 | 0.3 |
 
 ---
 
@@ -53,16 +54,17 @@
 
 ### 1.4 Ссылки {#14-references}
 
-| Название | Версия | Дата      | Нормативность |
-|---|---|-----------|---|
+| Название | Версия | Дата | Нормативность |
+|---|---|---|---|
 | `srs/srs-otzyvy.md` | 0.1 | 2026-10-20 | Нормативная |
-| `srs/sysml/architecture.sysml` | 0.1 | 2026-10-20 | Нормативная |
-| Шаблон SDD (`sdd-template.md`) | — | —         | Справочная |
-| `adr/adr-001-architecture-decisions.md` | 0.2 | 2026-11-22 | Нормативная |
+| `adr/adr-001-architecture-decisions.md` | 0.3 | 2026-12-06 | Нормативная |
+| `diagrams/class-diagram.pdf` | — | 2026-12-06 | Нормативная |
+| `diagrams/component-diagram.pdf` | — | 2026-12-06 | Нормативная |
+| `diagrams/deployment-diagram.pdf` | — | 2026-12-06 | Нормативная |
 
 ### 1.5 Обзор документа {#15-document-overview}
 
-Раздел 1 содержит введение. Раздел 2 описывает задачи стейкхолдеров и выбранные точки зрения. Раздел 3 содержит конкретные проектные представления (артефакты дизайна, включая динамические UML-диаграммы). Раздел 4 фиксирует архитектурные решения. Раздел 5 содержит приложения.
+Раздел 1 содержит введение. Раздел 2 описывает задачи стейкхолдеров и выбранные точки зрения. Раздел 3 содержит конкретные проектные представления (артефакты дизайна, включая статические и динамические UML-диаграммы). Раздел 4 фиксирует архитектурные решения. Раздел 5 содержит приложения.
 
 ---
 
@@ -80,15 +82,15 @@
 
 #### 2.2.1 Контекст {#221-context}
 * **Адресует:** границы системы, акторы, внешние системы.
-* **Описание:** Система TourReview представляет собой Desktop-приложение. На use-case диаграмме выделен один обобщённый актор — Пользователь, который выступает в ролях Туриста, Арендодателя и Модератора. В качестве внешних систем показаны встроенная БД SQLite и файловое хранилище (Photo Storage). Контекстная диаграмма отображена в `diagrams/use-case.puml`.
+* **Описание:** Система TourReview представляет собой Desktop-приложение. На use-case диаграмме выделен один обобщённый актор — Пользователь, который выступает в ролях Туриста, Арендодателя и Модератора. В качестве внешних систем показаны встроенная БД SQLite и файловое хранилище (Photo Storage). Контекстная диаграмма отображена в `diagrams/dynamic-models.vsdx`.
 
 #### 2.2.2 Композиция {#222-composition}
 * **Адресует:** выявление основных элементов дизайна, модульность.
-* **Описание:** Система состоит из трёх основных подсистем (слоёв): UI (пакет `ui`), Services (пакет `service`), Repository/DAO (пакет `repository`). Также выделен модуль `PhotoStorage` для работы с файлами.
+* **Описание:** Система состоит из трёх основных подсистем (слоёв): UI (пакет `ui`), Services (пакет `service`), Repository/DAO (пакет `repository`). Также выделен модуль `PhotoStorage` для работы с файлами. Детальная структура отражена на диаграмме компонентов (`diagrams/component-diagram.pdf`).
 
 #### 2.2.3 Логическое представление {#223-logical}
 * **Адресует:** статическая структура, классы и их взаимосвязи.
-* **Описание:** Основные классы: `User`, `Place`, `Review`, `Reply`, `Complaint`, `AuditLog`. Они связаны отношениями один-ко-многим (например, `Place` -> `Review`). Сервисы (`ReviewService`, `ModerationService`) инкапсулируют бизнес-логику над этими сущностями.
+* **Описание:** Основные классы: `User`, `Place`, `Review`, `Reply`, `Complaint`, `AuditLog`. Они связаны отношениями один-ко-многим (например, `Place` -> `Review`). Сервисы (`ReviewService`, `ModerationService`) инкапсулируют бизнес-логику над этими сущностями. Полная структура классов, атрибутов, методов и связей отражена на диаграмме классов (`diagrams/class-diagram.pdf`).
 
 #### 2.2.4 Физическое представление {#224-physical}
 * **Адресует:** материальная инфраструктура.
@@ -100,7 +102,7 @@
 
 #### 2.2.6 Зависимости {#226-dependency}
 * **Адресует:** связанность элементов.
-* **Описание:** Слой UI зависит от слоя Service. Слой Service зависит от слоя Repository. Слой Repository зависит от JDBC-драйвера SQLite. Обратные зависимости запрещены (Service не знает о UI).
+* **Описание:** Слой UI зависит от слоя Service. Слой Service зависит от слоя Repository. Слой Repository зависит от JDBC-драйвера SQLite. Обратные зависимости запрещены (Service не знает о UI). Детально зависимости показаны на диаграмме компонентов (`diagrams/component-diagram.pdf`).
 
 #### 2.2.7 Информация {#227-information}
 * **Адресует:** структура данных и хранение.
@@ -117,7 +119,7 @@
 
 #### 2.2.9 Взаимодействие {#229-interaction}
 * **Адресует:** последовательность сообщений.
-* **Описание:** При создании отзыва: UI вызывает `ReviewService.createReview()`. Сервис валидирует данные, сохраняет фото через `PhotoStorage`, вызывает `ReviewRepository.insert()`. Затем `PlaceRepository.updateRating()`. В конце UI получает ответ и обновляет карточку. Детальная последовательность вызовов отражена на диаграмме последовательности (`diagrams/sequence-create-review.puml`).
+* **Описание:** При создании отзыва: UI вызывает `ReviewService.createReview()`. Сервис валидирует данные, сохраняет фото через `PhotoStorage`, вызывает `ReviewRepository.insert()`. Затем `PlaceRepository.updateRating()`. В конце UI получает ответ и обновляет карточку. Детальная последовательность вызовов отражена на диаграмме последовательности (`diagrams/dynamic-models.vsdx`).
 
 #### 2.2.10 Алгоритм {#2210-algorithm}
 * **Адресует:** внутренняя логика обработки.
@@ -125,7 +127,7 @@
 
 #### 2.2.11 Динамика состояний {#2211-state-dynamics}
 * **Адресует:** эволюция состояний.
-* **Описание:** Отзыв может находиться в состояниях: `Ожидание`, `Черновик`, `Опубликован`, `НаРассмотрении`, `Скрыт`, `Удалён`, `Ошибка`. Переход между состояниями инициируется пользователем (автором отзыва) или модератором. Пользователь также может находиться в состояниях: `Активен` и `Заблокирован`. Переход в состояние `Заблокирован` осуществляется модератором, при этом пользователь теряет возможность оставлять отзывы и подавать жалобы. Жизненный цикл отзыва отражён на диаграмме состояний (`diagrams/state-review.puml`).
+* **Описание:** Отзыв может находиться в состояниях: `Ожидание`, `Черновик`, `Опубликован`, `НаРассмотрении`, `Скрыт`, `Удалён`, `Ошибка`. Переход между состояниями инициируется пользователем (автором отзыва) или модератором. Пользователь также может находиться в состояниях: `Активен` и `Заблокирован`. Жизненный цикл отзыва отражён на диаграмме состояний (`diagrams/dynamic-models.vsdx`).
 
 #### 2.2.12 Параллелизм {#2212-concurrency}
 * **Адресует:** потоки и синхронизация.
@@ -137,7 +139,7 @@
 
 #### 2.2.14 Развёртывание {#2214-deployment}
 * **Адресует:** отображение на физическое окружение.
-* **Описание:** Приложение упаковывается в исполняемый `.jar` (или `.exe` с помощью `jpackage`). Работает локально. Данные хранятся в папке пользователя (`%APPDATA%/TourReview/` или `~/.tourreview/`).
+* **Описание:** Приложение упаковывается в исполняемый `.jar` (или `.exe` с помощью `jpackage`). Работает локально. Данные хранятся в папке пользователя (`%APPDATA%/TourReview/` или `~/.tourreview/`). Детальная схема размещения артефактов отражена на диаграмме развёртывания (`diagrams/deployment-diagram.pdf`).
 
 #### 2.2.15 Ресурсы {#2215-resources}
 * **Адресует:** использование ограниченных ресурсов.
@@ -162,26 +164,44 @@
 * **ID:** 003-UseCase-Diagram
 * **Title:** Диаграмма вариантов использования TourReview
 * **Viewpoint:** Context / Interaction
-* **Representation:** Актор: Пользователь (обобщённый). Внешние системы: SQLite, Photo Storage. Прецеденты: UC-01...UC-09. Связь `<<include>>` между UC-05 и UC-06. Файл `diagrams/use-case.puml`.
+* **Representation:** Актор: Пользователь (обобщённый). Внешние системы: SQLite, Photo Storage. Прецеденты: UC-01...UC-09. Связь `<<include>>` между UC-05 и UC-06. Файл `diagrams/dynamic-models.vsdx`.
 * **More Information:** Реализует REQ-FUNC-001..009. Спецификации — в `specifications.md`.
 
 * **ID:** 004-Activity-Diagram
 * **Title:** Диаграмма активности «Создание отзыва»
 * **Viewpoint:** Algorithm
-* **Representation:** Проверки авторизации, валидности данных и ошибок сохранения. Ветки ошибок разведены в стороны. Файл `diagrams/activity-review.puml`.
+* **Representation:** Проверки авторизации, валидности данных и ошибок сохранения. Ветки ошибок разведены в стороны. Файл `diagrams/dynamic-models.vsdx`.
 * **More Information:** Реализует REQ-FUNC-001, REQ-INT-002, REQ-REL-001.
 
 * **ID:** 005-State-Diagram
 * **Title:** Диаграмма состояний сущности «Отзыв»
 * **Viewpoint:** State Dynamics
-* **Representation:** Состояния: Ожидание, Черновик, Опубликован, НаРассмотрении, Скрыт, Удалён, Ошибка. Guards: `[role == Moderator]`, `[user == author]`. Файл `diagrams/state-review.puml`.
+* **Representation:** Состояния: Ожидание, Черновик, Опубликован, НаРассмотрении, Скрыт, Удалён, Ошибка. Guards: `[role == Moderator]`, `[user == author]`. Файл `diagrams/dynamic-models.vsdx`.
 * **More Information:** Реализует REQ-FUNC-005, REQ-FUNC-009.
 
 * **ID:** 006-Sequence-Diagram
 * **Title:** Диаграмма последовательности «Создание отзыва»
 * **Viewpoint:** Interaction
-* **Representation:** Участники: Пользователь, ReviewFormUI, ReviewService, PhotoStorage, ReviewRepository, PlaceRepository, SQLite. Фрагменты `alt`, `ref Handle Errors`. Файл `diagrams/sequence-create-review.puml`.
+* **Representation:** Участники: Пользователь, ReviewFormUI, ReviewService, PhotoStorage, ReviewRepository, PlaceRepository, SQLite. Фрагменты `alt`, `ref Handle Errors`. Файл `diagrams/dynamic-models.vsdx`.
 * **More Information:** Реализует REQ-FUNC-001, REQ-FUNC-002, REQ-REL-001, REQ-PERF-002.
+
+* **ID:** 007-Class-Diagram
+* **Title:** Диаграмма классов TourReview
+* **Viewpoint:** Logical
+* **Representation:** Четыре группы: Controllers (ReviewController, ModerationController, PlaceController, AuthController), Services (ReviewService, ModerationService, PlaceService, AuthService), Repositories (ReviewRepository, PlaceRepository, UserRepository), Entities (User, Place, Review, Reply, Complaint, AuditLog). Отношения композиции и ассоциации. Файл `diagrams/class-diagram.pdf`.
+* **More Information:** Реализует REQ-FUNC-001..009, REQ-MAINT-001.
+
+* **ID:** 008-Component-Diagram
+* **Title:** Диаграмма компонентов TourReview
+* **Viewpoint:** Composition
+* **Representation:** Подсистемы UI (JavaFX), Logic (Java), внешние компоненты SQLite DB, Photo Storage, SQLite JDBC Driver. Порты и интерфейсы (вызовы методов, SQL, JDBC, файловые операции). Файл `diagrams/component-diagram.pdf`.
+* **More Information:** Реализует REQ-MAINT-001, REQ-PORT-001.
+
+* **ID:** 009-Deployment-Diagram
+* **Title:** Диаграмма развёртывания TourReview
+* **Viewpoint:** Deployment
+* **Representation:** Узел `<<device>> ПК пользователя`, среда `<<executionEnvironment>> JRE 21+`, артефакты `TourReview.jar`, `JavaFX Libraries`, `SQLite JDBC Driver`, `tourreview.db`, папка `photos/`. Файл `diagrams/deployment-diagram.pdf`.
+* **More Information:** Реализует REQ-INST-001, REQ-PORT-001.
 
 ---
 
@@ -201,24 +221,31 @@
 * **Outcome:** Выбран JavaFX (FXML, CSS).
 * **More Information:** Детали в `adr/adr-001-architecture-decisions.md` (Решение 2).
 
-* **ID:** 003-PlantUML
-* **Title:** Использование PlantUML для текстового описания диаграмм
-* **Context:** Требуется хранить диаграммы в Git и обеспечить воспроизводимость.
-* **Options:** draw.io XML, PlantUML, изображения PNG.
-* **Outcome:** Выбран PlantUML (текстовый формат, diff-friendly).
-* **More Information:** Детали в `adr/adr-001-architecture-decisions.md` (ADR-003).
+* **ID:** 003-Visio
+* **Title:** Использование Microsoft Visio для построения UML-диаграмм
+* **Context:** Требуется точный визуальный контроль над компоновкой диаграмм.
+* **Options:** PlantUML, Visio, Draw.io.
+* **Outcome:** Выбран Visio (ручное управление линиями, экспорт в PDF).
+* **More Information:** Детали в `adr/adr-001-architecture-decisions.md` (Решение 3).
 
 * **ID:** 004-Viewpoints
-* **Title:** Разделение динамических представлений по viewpoint
-* **Context:** Нужно показать динамику системы с разных точек зрения.
-* **Outcome:** Use-case — контекст, activity — алгоритм, state — жизненный цикл, sequence — порядок сообщений.
-* **More Information:** Детали в `adr/adr-001-architecture-decisions.md` (ADR-004).
+* **Title:** Разделение представлений по viewpoint
+* **Context:** Нужно показать систему с разных точек зрения.
+* **Outcome:** Use-case — контекст, activity — алгоритм, state — жизненный цикл, sequence — порядок сообщений, class — структура, component — модули, deployment — инфраструктура.
+* **More Information:** Детали в `adr/adr-001-architecture-decisions.md`.
 
 * **ID:** 005-Include-Relation
 * **Title:** Использование отношения включения для сквозных сценариев
 * **Context:** Обработка жалобы обязательно включает скрытие контента.
 * **Outcome:** Вынесено в отдельный прецедент UC-06, подключённый к UC-05 через `<<include>>`.
-* **More Information:** Детали в `adr/adr-001-architecture-decisions.md` (ADR-005).
+* **More Information:** Детали в `adr/adr-001-architecture-decisions.md`.
+
+* **ID:** 006-Layered-Architecture
+* **Title:** Слоистая архитектура (Controller → Service → Repository)
+* **Context:** Необходимо разделить ответственность между UI, бизнес-логикой и доступом к данным.
+* **Options:** Монолитная архитектура, слоистая, микросервисная.
+* **Outcome:** Выбрана слоистая архитектура (3 слоя).
+* **More Information:** Детали в `adr/adr-001-architecture-decisions.md` (Решение 4).
 
 ---
 
@@ -239,4 +266,13 @@
 | REQ-FUNC-009  | Разграничение ролей | **50** |
 
 ### Приложение Б. Модель динамического поведения системы TourReview
-*Файл: `diagrams/dynamic-models.vsdx` (рендер: `diagrams/dynamic-models.vsdx`)*
+*Файл: `diagrams/dynamic-models.vsdx` (рендер: `diagrams/dynamic-models.pdf`)*
+
+### Приложение В. Диаграмма классов
+*Файл: `diagrams/Диаграмма классов.pdf`*
+
+### Приложение Г. Диаграмма компонентов
+*Файл: `diagrams/Диаграмма компонентов.pdf`*
+
+### Приложение Д. Диаграмма развёртывания
+*Файл: `diagrams/Диаграмма развёртывания.pdf`*
